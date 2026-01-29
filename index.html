@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>メール送信アシスタント</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f8f9fa; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h3 { color: #2c3e50; border-bottom: 2px solid #4CAF50; padding-bottom: 10px; }
+        .info-preview { background: #e9ecef; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9em; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #555; }
+        input, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .btn-group { margin-top: 25px; }
+        button { width: 100%; padding: 14px; margin-bottom: 12px; border: none; border-radius: 8px; color: white; font-weight: bold; font-size: 1em; cursor: pointer; transition: 0.3s; }
+        .btn-gmail { background-color: #DB4437; }
+        .btn-yahoo { background-color: #ff0033; }
+        .btn-default { background-color: #4CAF50; }
+        button:active { opacity: 0.7; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h3>名刺宛メール作成</h3>
+    
+    <div id="target-info" class="info-preview">読み込み中...</div>
+
+    <label>宛先メールアドレス</label>
+    <input type="email" id="to">
+    
+    <label>件名</label>
+    <input type="text" id="subject">
+    
+    <label>本文</label>
+    <textarea id="body" rows="8"></textarea>
+
+    <div class="btn-group">
+        <button class="btn-gmail" onclick="launch('gmail')">Gmailで送信</button>
+        <button class="btn-yahoo" onclick="launch('yahoo')">Yahoo!メールで送信</button>
+        <button class="btn-default" onclick="launch('mailto')">標準メールアプリ</button>
+    </div>
+</div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+    // 1. LIFFの初期化
+    liff.init({ liffId: "2009008932-MF1DkcuW" }).then(() => {
+        autoFill();
+    });
+
+    // 2. 名刺データをURLから自動取得して入力する関数
+    function autoFill() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // URLからデータを取得（?email=...&name=...&company=...）
+        const email = urlParams.get('email') || "";
+        const name = urlParams.get('name') || "お客様";
+        const company = urlParams.get('company') || "貴社";
+
+        // 画面にセット
+        document.getElementById('to').value = email;
+        document.getElementById('target-info').innerText = `${company} ${name} 様 宛`;
+        document.getElementById('subject').value = `【ご挨拶】アクサ生命保険株式会社 海野 優依乃`;
+        document.getElementById('body').value = `${company}\n${name} 様\n\nお世話になっております。\n先日は名刺交換をさせていただき、誠にありがとうございました。`;
+    }
+
+    // 3. メールアプリ起動
+    function launch(type) {
+        const to = document.getElementById('to').value;
+        const sub = encodeURIComponent(document.getElementById('subject').value);
+        const body = encodeURIComponent(document.getElementById('body').value);
+        
+        let url = "";
+        if (type === 'gmail') {
+            url = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${sub}&body=${body}`;
+        } else if (type === 'yahoo') {
+            url = `https://compose.mail.yahoo.co.jp/?to=${to}&subj=${sub}&body=${body}`;
+        } else {
+            url = `mailto:${to}?subject=${sub}&body=${body}`;
+        }
+        liff.openWindow({ url: url, external: true });
+    }
+</script>
+</body>
+</html>
